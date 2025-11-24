@@ -5,13 +5,21 @@ const md = window.markdownit({
     breaks: true,
     highlight: (str, lang) => {
 	if (lang && hljs.getLanguage(lang)) {
-	    try {
-		return '<pre class="hljs"><code>' + 
-		    hljs.highlight(str, { language: lang, ignoreIllegals: true }).value + 
-		    '</code></pre>';
-	    } catch {}
+            try {
+		const lines = str.split('\n');
+		const lineNumbersHtml = lines.map((_, index) => `<span class="line-number">${index + 1}</span>`).join('');
+		const highlightedCode = hljs.highlight(str, { language: lang, ignoreIllegals: true }).value;
+		
+		return `<pre class="hljs"><div class="code-container"><div class="line-numbers">${lineNumbersHtml}</div><code>${highlightedCode}</code></div></pre>`;
+            } catch {}
 	}
-	return '<pre class="hljs"><code>' + md.utils.escapeHtml(str) + '</code></pre>';
+	
+	// Also add line numbers for plain code blocks
+	const lines = str.split('\n');
+	const lineNumbersHtml = lines.map((_, index) => `<span class="line-number">${index + 1}</span>`).join('');
+	const escapedCode = md.utils.escapeHtml(str);
+	
+	return `<pre class="hljs"><div class="code-container"><div class="line-numbers">${lineNumbersHtml}</div><code>${escapedCode}</code></div></pre>`;
     }
 });
 
@@ -78,16 +86,15 @@ async function loadStats() {
     try {
         const response = await fetch('/stats');
         if (!response.ok) throw new Error(`HTTP error! status: ${response.status}`);
-        const stats = await response.json();
+
+	const stats = await response.json();
         updateStatsDisplay(stats);
-        // Update context window size from server
         contextWindowSize = stats.context_window_size || 4096;
-        // Update the context usage display with the new size
+	
         const contextUsed = stats.context_window_used || 0;
         updateContextUsage(contextUsed);
     } catch (error) {
         console.error('Error loading stats:', error);
-        // Fallback to default if there's an error
         contextWindowSize = 4096;
     }
 }
@@ -110,7 +117,6 @@ function updateChatHistoryItemTitle(sessionId, newTitle) {
 
 function updateContextUsage(used) {
     if (!contextUsageElement) return;
-    // If contextWindowSize is still 0, use the default value
     const total = contextWindowSize || 4096;
     const percentage = Math.min((used / total) * 100, 100);
     
@@ -128,7 +134,6 @@ function createAssistantMessageElement() {
     assistantMessageDiv.innerHTML = '<div class="content"></div>';
     return assistantMessageDiv;
 }
-
 function addCopyButtonToCodeBlock(pre) {
     const copyButton = document.createElement('button');
     copyButton.className = 'copy-button';
@@ -136,12 +141,16 @@ function addCopyButtonToCodeBlock(pre) {
     copyButton.title = 'Copy to clipboard';
     
     copyButton.addEventListener('click', () => {
-	const code = pre.querySelector('code').textContent;
-	navigator.clipboard.writeText(code).then(() => {
-	    const originalText = copyButton.textContent;
-	    copyButton.textContent = 'Copied!';
-	    setTimeout(() => copyButton.textContent = originalText, 2000);
-	});
+
+	const codeElement = pre.querySelector('.code-container code');
+	if (codeElement) {
+            const code = codeElement.textContent;
+            navigator.clipboard.writeText(code).then(() => {
+		const originalText = copyButton.textContent;
+		copyButton.textContent = 'Copied!';
+		setTimeout(() => copyButton.textContent = originalText, 2000);
+            });
+	}
     });
     
     pre.style.position = 'relative';
@@ -175,22 +184,26 @@ function addMessageToUI(content, sender) {
     messagesContainer.scrollTop = messagesContainer.scrollHeight;
 }
 
-function setLoading(isLoading) {
+function setGenerating(isLoading) {
     loadingIndicator.classList.toggle('active', isLoading);
     sendBtn.disabled = isLoading;
-    
-    if (isLoading && abortController) {
-	const cancelBtn = document.createElement('button');
-	cancelBtn.className = 'cancel-btn';
-	cancelBtn.textContent = 'Cancel';
-	cancelBtn.onclick = () => {
-	    abortController.abort();
-	    setLoading(false);
-	};
-	
-	!document.querySelector('.cancel-btn') && loadingIndicator.appendChild(cancelBtn);
-    } else {
-	document.querySelector('.cancel-btn')?.remove();
+
+    const cancelBtn = document.querySelector('.cancel-btn');
+
+    if (isLoading && !cancelBtn) {
+        const cancelBtn = document.createElement('button');
+        cancelBtn.className = 'cancel-btn';
+        cancelBtn.textContent = 'Cancel';
+        cancelBtn.onclick = () => {
+            if (abortController) {
+                abortController.abort();
+            }
+            setGenerating(false);
+        };
+
+        loadingIndicator.appendChild(cancelBtn);
+    } else if (!isLoading && cancelBtn) {
+        cancelBtn.remove();
     }
 }
 
@@ -205,7 +218,7 @@ async function sendMessage() {
     
     addMessageToUI(message, 'user');
     messageInput.value = '';
-    setLoading(true);
+    setGenerating(true);
     abortController = new AbortController();
 
     try {
@@ -289,7 +302,7 @@ async function sendMessage() {
 	    }
 	}
     } finally {
-	setLoading(false);
+	setGenerating(false);
 	abortController = null;
     }
 }

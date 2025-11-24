@@ -1,6 +1,4 @@
-/* ===== CSS VARIABLES ===== */
 :root {
-    /* Nord Colors */
     --bg-dark: #2e3440;
     --bg-medium: #3b4252;
     --bg-light: #4c566a;
@@ -15,8 +13,6 @@
     --aqua: #88c0d0;
     --orange: #d08770;
     --gray: #4c566a;
-    
-    /* Custom properties */
     --border-radius: 0px;
     --transition: all 0.2s ease;
 }
@@ -30,7 +26,6 @@
     --fg-dark: #928374;
 }
 
-/* ===== GLOBAL STYLES ===== */
 * {
     margin: 0;
     padding: 0;
@@ -47,7 +42,6 @@ body {
     border: 1px solid var(--fg-dark);
 }
 
-/* ===== LAYOUT COMPONENTS ===== */
 .container {
     display: flex;
     flex: 1;
@@ -96,7 +90,6 @@ header {
     position: relative;
 }
 
-/* ===== BUTTONS ===== */
 button {
     cursor: pointer;
     transition: var(--transition);
@@ -171,7 +164,6 @@ button {
     z-index: 10;
 }
 
-/* ===== BUTTON HOVER STATES ===== */
 .toggle-sidebar-btn:hover,
 .theme-toggle-btn:hover,
 .new-chat-btn:hover,
@@ -181,7 +173,6 @@ button {
     border-color: var(--aqua);
 }
 
-/* ===== CHAT COMPONENTS ===== */
 .chat-history {
     list-style: none;
 }
@@ -227,7 +218,7 @@ button {
 }
 
 .message:first-child {
-    margin-top: 40px; /* Make space for the toggle button */
+    margin-top: 40px;
 }
 
 .user-message {
@@ -287,7 +278,6 @@ button {
     border-color: var(--aqua);
 }
 
-/* ===== STATS FOOTER ===== */
 .stats-footer {
     background-color: var(--bg-medium);
     border-top: 1px solid var(--fg-dark);
@@ -352,7 +342,6 @@ button {
 .context-bar.warning { background-color: var(--orange); }
 .context-bar.critical { background-color: var(--red); }
 
-/* ===== MARKDOWN STYLES ===== */
 .message h1, .message h2, .message h3, .message h4, .message h5, .message h6 {
     margin: 1em 0 0.5em 0;
     line-height: 1.2;
@@ -403,7 +392,6 @@ button {
     color: var(--fg-medium);
 }
 
-/* ===== CODE STYLES ===== */
 code {
     font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
     font-size: 0.95em;
@@ -425,7 +413,6 @@ pre code {
     line-height: 1.4;
 }
 
-/* ===== SYNTAX HIGHLIGHTING ===== */
 .hljs-comment, .hljs-quote {
     color: var(--fg-dark);
     font-style: italic;
@@ -461,7 +448,39 @@ pre code {
     color: var(--blue);
 }
 
-/* ===== TERMINAL STYLES ===== */
+.code-container {
+    display: flex;
+    position: relative;
+}
+
+.line-numbers {
+    padding: 1em 0.5em;
+    text-align: right;
+    user-select: none;
+    color: var(--fg-dark);
+    border-right: 1px solid var(--fg-dark);
+    min-width: 2.5em;
+    line-height: 1.4;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+    font-size: 0.95em;
+}
+
+.line-number {
+    display: block;
+    height: 1.4em;
+}
+
+.code-container code {
+    flex: 1;
+    padding: 1em;
+    overflow-x: auto;
+    line-height: 1.4;
+    font-family: 'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+    font-size: 0.95em;
+    white-space: pre;
+    display: block;
+}
+
 .terminal {
     font-family: 'Monospace', monospace;
     background-color: var(--bg-dark);
@@ -485,7 +504,6 @@ pre code {
     font-size: 0.9rem;
 }
 
-/* ===== ANIMATIONS ===== */
 @keyframes fadeIn {
     from { 
         opacity: 0; 
@@ -497,7 +515,6 @@ pre code {
     }
 }
 
-/* ===== SCROLLBAR ===== */
 ::-webkit-scrollbar {
     width: 12px;
 }
@@ -515,7 +532,6 @@ pre code {
     background: var(--aqua);
 }
 
-/* ===== RESPONSIVE DESIGN ===== */
 @media (max-width: 768px) {
     .container {
         flex-direction: column;
