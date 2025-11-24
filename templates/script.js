@@ -148,18 +148,27 @@ function addCopyButtonToCodeBlock(pre) {
     pre.appendChild(copyButton);
 }
 
+// Add a sanitize function
+function sanitizeHtml(html) {
+    const div = document.createElement('div');
+    div.textContent = html;
+    return div.innerHTML;
+}
+
 function addMessageToUI(content, sender) {
     const messageDiv = document.createElement('div');
     messageDiv.className = `message ${sender}-message`;
     
     try {
-	const htmlContent = md.render(content);
-	messageDiv.innerHTML = htmlContent;
-	messageDiv.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block));
-	messageDiv.querySelectorAll('pre').forEach(pre => addCopyButtonToCodeBlock(pre));
+        const sanitizedContent = sanitizeHtml(content);
+        const htmlContent = md.render(sanitizedContent);
+        messageDiv.innerHTML = htmlContent;
+        
+        messageDiv.querySelectorAll('pre code').forEach(block => hljs.highlightElement(block));
+        messageDiv.querySelectorAll('pre').forEach(pre => addCopyButtonToCodeBlock(pre));
     } catch (error) {
-	console.error('Markdown parsing error:', error);
-	messageDiv.textContent = content;
+        console.error('Markdown parsing error:', error);
+        messageDiv.textContent = content;
     }
     
     messagesContainer.appendChild(messageDiv);
@@ -189,7 +198,6 @@ function calculateContextUsage(messages) {
     const totalChars = messages.reduce((sum, msg) => sum + msg.content.length, 0);
     return Math.floor(totalChars / 4);
 }
-
 
 async function sendMessage() {
     const message = messageInput.value.trim();
@@ -285,7 +293,6 @@ async function sendMessage() {
 	abortController = null;
     }
 }
-
 async function createNewChat() {
     try {
 	messagesContainer.innerHTML = '';
